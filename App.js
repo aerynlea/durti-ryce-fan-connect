@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  AppState,
   Image,
   Linking,
   Pressable,
@@ -11,7 +12,10 @@ import {
   Text,
   View,
 } from "react-native";
-import { buildDefaultSelections, fetchMerchCatalog } from "./lib/merch";
+import { fetchMerchCatalog } from "./lib/merch";
+import { reconcileSelections } from "./lib/catalog.mjs";
+import { openWebLink, webLink } from "./lib/external-link.mjs";
+import { localDayKey, millisecondsUntilNextDay, selectShows } from "./lib/schedule.mjs";
 import { isSupabaseConfigured } from "./lib/supabase";
 
 const hunterLaneProfile = require("./assets/hunter-lane-profile.png");
@@ -412,14 +416,26 @@ function formatPrice(price) {
   }).format(price);
 }
 
-function getStartOfToday() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+function useToday() {
+  const [today, setToday] = useState(localDayKey);
+  useEffect(() => {
+    let timer;
+    const refresh = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setToday(localDayKey(now));
+      timer = setTimeout(refresh, millisecondsUntilNextDay(now) + 25);
+    };
+    refresh();
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => {
+      clearTimeout(timer);
+      listener.remove();
+    };
+  }, []);
   return today;
-}
-
-function getShowEventDate(show) {
-  return show.eventDate ? new Date(`${show.eventDate}T00:00:00`) : null;
 }
 
 export default function App() {
@@ -429,27 +445,14 @@ export default function App() {
     isSupabaseConfigured ? "Connecting to Supabase catalog..." : "Using built-in merch catalog",
   );
   const [selectedColors, setSelectedColors] = useState(
-    () => buildDefaultSelections(fallbackMerchItems).colors,
+    () => reconcileSelections(fallbackMerchItems, {}, "colors"),
   );
   const [selectedSizes, setSelectedSizes] = useState(
-    () => buildDefaultSelections(fallbackMerchItems).sizes,
+    () => reconcileSelections(fallbackMerchItems, {}, "sizes"),
   );
-
-  const visibleShows = useMemo(() => {
-    const startOfToday = getStartOfToday();
-    const upcomingDatedShows = shows.filter((show) => {
-      const eventDate = getShowEventDate(show);
-      return eventDate && eventDate >= startOfToday;
-    });
-    const undatedShows = shows.filter((show) => !show.eventDate);
-
-    return [...upcomingDatedShows, ...undatedShows];
-  }, []);
-
-  const nextShow = useMemo(
-    () => visibleShows.find((show) => show.eventDate) ?? visibleShows[0] ?? null,
-    [visibleShows],
-  );
+  const today = useToday();
+  const { visibleShows, nextShow } = useMemo(() => selectShows(shows, today), [today]);
+  const nextTicket = webLink(nextShow?.ticketUrl);
 
   useEffect(() => {
     let isMounted = true;
@@ -469,11 +472,9 @@ export default function App() {
           return;
         }
 
-        const defaults = buildDefaultSelections(remoteItems);
-
         setCatalogItems(remoteItems);
-        setSelectedColors((current) => ({ ...defaults.colors, ...current }));
-        setSelectedSizes((current) => ({ ...defaults.sizes, ...current }));
+        setSelectedColors((current) => reconcileSelections(remoteItems, current, "colors"));
+        setSelectedSizes((current) => reconcileSelections(remoteItems, current, "sizes"));
         setMerchSyncState("Merch is now loading from your Supabase catalog");
       } catch (error) {
         if (isMounted) {
@@ -490,14 +491,9 @@ export default function App() {
   }, []);
 
   const openLink = async (url) => {
-    const supported = await Linking.canOpenURL(url);
-
-    if (!supported) {
+    if (!(await openWebLink(url, (target) => Linking.openURL(target)))) {
       Alert.alert("Link unavailable", "This link could not be opened right now.");
-      return;
     }
-
-    await Linking.openURL(url);
   };
 
   const getMerchImage = (item) => {
@@ -564,8 +560,8 @@ export default function App() {
                 </View>
                 <View style={styles.heroActions}>
                   <ActionButton
-                    label="Buy Tickets"
-                    onPress={() => openLink(nextShow.ticketUrl)}
+                    label={nextTicket ? "Buy Tickets" : "See Shows"}
+                    onPress={() => nextTicket ? openLink(nextTicket) : setActiveTab("Shows")}
                   />
                   <ActionButton
                     label="Join Fan Club"
@@ -717,6 +713,9 @@ export default function App() {
                 title="Be There When the Music Starts"
                 description="Explore upcoming performances, grab tickets, and stay close to the moments where Durti-Ryce comes fully alive on stage."
               />
+              {visibleShows.length === 0 && (
+                <Card><Text style={styles.cardBody}>No upcoming shows are listed yet.</Text></Card>
+              )}
               {visibleShows.map((show) => (
                 <Card key={`${show.title}-${show.date}`}>
                   <Image
@@ -795,7 +794,7 @@ export default function App() {
               {catalogItems.map((item) => (
                 <Card key={item.id}>
                   <Image
-                    source={{ uri: getMerchImage(item) }}
+                    source={{ uri: getMerchImage(item) || siteImages.merch }}
                     style={styles.featureImage}
                     resizeMode="cover"
                   />
