@@ -1,27 +1,6 @@
 # Durti-Ryce Fan Connect
 
-Durti-Ryce Fan Connect is a mobile-first Expo + React Native fan app designed to give supporters one home for the full artist experience.
-
-The app brings together:
-
-- show dates and ticket links
-- music and video access
-- merchandise browsing
-- fan club entry points
-- newsletter signup
-- artist profiles
-- social and contact links
-
-## Project Goal
-
-Create a clean, accessible fan platform that makes it easy for supporters to:
-
-- find the next show quickly
-- buy tickets in as few taps as possible
-- shop merch
-- stay connected to the band
-- discover artist profiles and social links
-- join the fan community
+Durti-Ryce Fan Connect is a mobile-first Expo + React Native app for finding shows and tickets, discovering music and videos, browsing merch, and staying connected to the band.
 
 ## Current Features
 
@@ -29,7 +8,7 @@ Create a clean, accessible fan platform that makes it easy for supporters to:
 - `Shows` tab with upcoming live dates, venue details, ticket links, and map links
 - `Music` tab with audio and video hub links
 - `Merch` tab with live store-inspired products, images, pricing, cart behavior, and checkout handoff
-- `Artists` tab with profile sections for Deron, Hunter Lane, and Monique Renée
+- `Artists` tab with artist profiles and links
 - `Fan Club` tab with membership tier links
 - `More` tab with booking, social, and contact access
 
@@ -60,25 +39,25 @@ The project now includes starter planning files for a true shared merch system u
 
 Files added for this:
 
-- [docs/custom-merch-backend-mvp.md](/Users/aerynwoullard/TEST/band-news-app/docs/custom-merch-backend-mvp.md)
-- [supabase/schema.sql](/Users/aerynwoullard/TEST/band-news-app/supabase/schema.sql)
-- [supabase/seed-sample-merch.sql](/Users/aerynwoullard/TEST/band-news-app/supabase/seed-sample-merch.sql)
-- [supabase/functions/create-checkout-session/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/create-checkout-session/index.ts)
-- [supabase/functions/stripe-webhook/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/stripe-webhook/index.ts)
-- [supabase/functions/sync-printful-products/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/sync-printful-products/index.ts)
-- [supabase/functions/get-or-create-cart/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/get-or-create-cart/index.ts)
-- [supabase/functions/get-cart/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/get-cart/index.ts)
-- [supabase/functions/upsert-cart-item/index.ts](/Users/aerynwoullard/TEST/band-news-app/supabase/functions/upsert-cart-item/index.ts)
-- [.env.example](/Users/aerynwoullard/TEST/band-news-app/.env.example)
+- [docs/custom-merch-backend-mvp.md](docs/custom-merch-backend-mvp.md)
+- [supabase/schema.sql](supabase/schema.sql)
+- [supabase/seed-sample-merch.sql](supabase/seed-sample-merch.sql)
+- [supabase/functions/create-checkout-session/index.ts](supabase/functions/create-checkout-session/index.ts)
+- [supabase/functions/stripe-webhook/index.ts](supabase/functions/stripe-webhook/index.ts)
+- [supabase/functions/sync-printful-products/index.ts](supabase/functions/sync-printful-products/index.ts)
+- [supabase/functions/get-or-create-cart/index.ts](supabase/functions/get-or-create-cart/index.ts)
+- [supabase/functions/get-cart/index.ts](supabase/functions/get-cart/index.ts)
+- [supabase/functions/upsert-cart-item/index.ts](supabase/functions/upsert-cart-item/index.ts)
+- [.env.example](.env.example)
 
 ## Phase 1 Wiring
 
 The app is now wired for the first Supabase integration step:
 
-- [lib/supabase.js](/Users/aerynwoullard/TEST/band-news-app/lib/supabase.js) creates the client
-- [lib/merch.js](/Users/aerynwoullard/TEST/band-news-app/lib/merch.js) fetches and normalizes products
-- [lib/cart.js](/Users/aerynwoullard/TEST/band-news-app/lib/cart.js) is ready for the shared cart function endpoints
-- [`App.js`](/Users/aerynwoullard/TEST/band-news-app/App.js) can now read merch from Supabase when env vars are present
+- [lib/supabase.js](lib/supabase.js) creates the client
+- [lib/merch.js](lib/merch.js) fetches and normalizes products
+- [lib/cart.js](lib/cart.js) is ready for the shared cart function endpoints
+- [`App.js`](App.js) can now read merch from Supabase when env vars are present
 
 To finish phase 1 locally you still need to:
 
@@ -92,7 +71,7 @@ npm install
 
 To see Supabase-backed merch right away:
 
-1. Run [seed-sample-merch.sql](/Users/aerynwoullard/TEST/band-news-app/supabase/seed-sample-merch.sql) in the Supabase SQL Editor
+1. Run [seed-sample-merch.sql](supabase/seed-sample-merch.sql) in the Supabase SQL Editor
 2. Restart Expo
 3. Open the `Merch` tab and look for the catalog status message confirming Supabase-backed merch
 
@@ -112,35 +91,18 @@ Before those functions can be used end-to-end, you still need to:
 
 ## Run Locally
 
-1. Open a terminal in the project folder:
-
-```bash
-cd /Users/aerynwoullard/TEST/band-news-app
-```
-
-2. Install dependencies:
+From the repository root:
 
 ```bash
 npm install
-```
-
-3. Start Expo:
-
-```bash
 npm start
 ```
 
-4. Open the app in Expo Go on your phone by scanning the QR code.
+Scan the Expo QR code with Expo Go to open the app on your phone.
 
-## GitHub Workflow
+## Contributing
 
-When you make changes and want to upload them to GitHub:
-
-```bash
-git add .
-git commit -m "Describe your update"
-git push
-```
+See [AGENTS.md](AGENTS.md) for contribution and verification guidance. Keep proposed changes focused and describe what you checked.
 
 ## Roadmap
 
@@ -150,9 +112,3 @@ git push
 - add push notifications
 - add fan club exclusives and premium content
 - improve navigation with a more native mobile tab system
-
-## Repository
-
-GitHub repo:
-
-[https://github.com/aerynlea/durti-ryce-fan-connect](https://github.com/aerynlea/durti-ryce-fan-connect)
